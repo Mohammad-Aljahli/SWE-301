@@ -1,267 +1,232 @@
-# SWE301 – Assignment 3: System Models and Software Architecture
+# System Models and Software Architecture
 
-- **Project:** Subscription & Storage Manager
-- **Group:** GROUP E
-- **Team Members:**
-  - Saleh Alhajri
-  - Mohammad Aljahli
-  - Mohamed Alaaeldin Daoud
+**SWE301 — Assignment 3**  
+**Project:** Subscription & Storage Manager  
+**Group:** GROUP E  
+**Team:** Saleh Alhajri, Mohammad Aljahli, Mohamed Alaaeldin Daoud  
+**Repository:** [SWE-301](https://github.com/Mohammad-Aljahli/SWE-301)
 
----
-
-## 1. System Context Diagram
+## 1. System context diagram
 
 ```mermaid
 flowchart LR
-    Subscriber["Subscriber"]
-    Admin["System Administrator"]
-    System["Subscription & Storage Manager"]
-    PaymentGW["Payment & Billing Service"]
-    CloudStorage["Cloud Storage Provider"]
-    NotifSvc["Notification Service"]
-
-    Subscriber -->|"Manage subscriptions & view storage"| System
-    System -->|"Subscription status, usage & alerts"| Subscriber
-    Admin -->|"Configure plans, quotas & monitor system"| System
-    System -->|"System & usage summary"| Admin
-    System <-->|"Verify billing & renewal status"| PaymentGW
-    System <-->|"Fetch & sync allocated/used storage"| CloudStorage
-    System -->|"Send expiry & quota alerts"| NotifSvc
+    U[User] -->|Subscription and storage details| S[Subscription & Storage Manager]
+    S -->|Saved records, renewals, monthly costs and usage| U
+    A[Administrator] -->|Demo accounts and sample data| S
+    S -->|Maintenance results| A
 ```
 
-**Explanation:** This diagram defines the system boundary of the **Subscription & Storage Manager** as a single central system and illustrates its external actors (`Subscriber` and `System Administrator`), external services (`Payment & Billing Service`, `Cloud Storage Provider`, and `Notification Service`), and major information flows without exposing internal components. It covers the overall context of all three workflows and core system requirements. It assumes reliable external APIs are available for payment verification, storage synchronization, and alert delivery.
+The diagram shows the system boundary and the two actors from Assignment 1. It covers Workflows 1–3 and FR-01–FR-08. No external service is connected: subscription and storage information is entered manually, and only simulated data is used. Bank, payment and live cloud-provider integrations are outside the scope.
 
----
-
-## 2. Use-Case Diagram
+## 2. Use-case diagram
 
 ```mermaid
 flowchart LR
-    Subscriber["Subscriber"]
-    Admin["System Administrator"]
-
-    subgraph SystemBoundary["Subscription & Storage Manager"]
-        UC1(["Subscribe or Renew Plan"])
-        UC2(["Cancel or Change Subscription"])
-        UC3(["Monitor Storage Quota & Usage"])
-        UC4(["Adjust Storage Allocation"])
-        UC5(["Receive Expiry & Quota Alerts"])
-        UC6(["Manage Plans & System Policies"])
+    U[User]
+    A[Administrator]
+    subgraph S[Subscription & Storage Manager]
+        C([Create subscription])
+        V([View subscriptions])
+        E([Edit subscription])
+        D([Delete subscription])
+        R([Review upcoming renewals])
+        M([Review monthly costs])
+        T([Create or update storage record])
+        P([View storage usage percentage])
+        X([Maintain demo accounts and sample data])
     end
-
-    Subscriber --- UC1
-    Subscriber --- UC2
-    Subscriber --- UC3
-    Subscriber --- UC5
-    Admin --- UC4
-    Admin --- UC5
-    Admin --- UC6
+    U --- C & V & E & D & R & M & T & P
+    A --- X
 ```
 
-**Explanation:** This use-case diagram shows the primary actors (`Subscriber` and `System Administrator`) and six goal-oriented use cases covering all three project workflows: subscription management (`Subscribe or Renew Plan`, `Cancel or Change Subscription`), storage tracking (`Monitor Storage Quota & Usage`, `Adjust Storage Allocation`), and alert/policy handling (`Receive Expiry & Quota Alerts`, `Manage Plans & System Policies`). It assumes users are authenticated and authorized according to their assigned roles.
+The diagram represents user goals and administrator maintenance. Create, view, edit and delete cover Workflow 1 (FR-01–FR-04); renewals and monthly costs cover Workflow 2 (FR-05–FR-06); storage management and usage cover Workflow 3 (FR-07–FR-08). Administrator maintenance is limited to demonstration accounts and sample data, as defined in Assignment 1.
 
----
-
-## 3. Sequence Diagrams
-
-### Workflow 1: Subscription & Renewal Management
+## 3. Sequence diagram — Workflow 1: Manage a subscription
 
 ```mermaid
 sequenceDiagram
-    actor Subscriber
-    participant WebUI as Web Interface
-    participant SubSvc as Subscription Service
-    participant PayGW as Payment & Billing Service
-    participant DB as Database
-
-    Subscriber->>WebUI: Request subscribe or renew plan
-    WebUI->>SubSvc: processSubscription(userId, planId)
-    SubSvc->>PayGW: authorizePayment(userId, planId)
-    alt Payment approved
-        PayGW-->>SubSvc: Payment confirmed
-        SubSvc->>DB: Save or update Subscription record
-        DB-->>SubSvc: Saved successfully
-        SubSvc-->>WebUI: Subscription active
-        WebUI-->>Subscriber: Show confirmation & active status
-    else Payment declined or failed
-        PayGW-->>SubSvc: Payment failed
-        SubSvc-->>WebUI: Return payment error
-        WebUI-->>Subscriber: Show failure & retry option
+    actor U as User
+    participant W as Web Interface
+    participant S as Subscription Service
+    participant B as Domain Rules
+    participant R as Repository
+    participant D as Project Database
+    U->>W: Enter or edit subscription details
+    W->>S: saveSubscription(userId, details)
+    S->>B: validateSubscription(details)
+    B-->>S: Validation result
+    alt Valid details
+        S->>R: Save new or updated subscription
+        R->>D: Insert or update user record
+        D-->>R: Saved record
+        R-->>S: Saved record
+        S->>R: List user subscriptions
+        R->>D: Read user subscriptions
+        D-->>R: Records
+        R-->>S: Records
+        S-->>W: Updated subscription list
+        W-->>U: Show confirmation and saved records
+    else Invalid details
+        S-->>W: Validation errors
+        W-->>U: Show errors without saving
     end
 ```
 
-**Explanation:** This sequence diagram models **Workflow 1 (Subscription & Renewal Management)** step by step, showing how a `Subscriber` initiates a plan subscription or renewal through the `Web Interface` and `Subscription Service`, verifies billing via the `Payment & Billing Service`, and persists the record in the `Database`, including an alternative error path when payment fails. It assumes valid subscription plans exist in the catalog prior to checkout.
+This diagram models the create/update and view path of Workflow 1 (FR-01–FR-03). The Subscription Service also handles deletion (FR-04), shown in the use-case and architecture models. The assumed user context identifies the demo account; no external authentication or payment service is required. Invalid records are not saved.
 
----
-
-### Workflow 2: Storage Quota Tracking & Allocation
+## 4. Sequence diagram — Workflow 2: Review renewals and costs
 
 ```mermaid
 sequenceDiagram
-    actor Subscriber
-    participant WebUI as Web Interface
-    participant StorSvc as Storage Service
-    participant Cloud as Cloud Storage Provider
-    participant DB as Database
-
-    Subscriber->>WebUI: Request storage usage or quota update
-    WebUI->>StorSvc: syncAndCheckQuota(accountId, requestedBytes)
-    StorSvc->>Cloud: fetchStorageUsage(accountId)
-    Cloud-->>StorSvc: Current used & total capacity
-    alt Within available quota
-        StorSvc->>DB: Update StorageAccount usage/quota
-        DB-->>StorSvc: Updated
-        StorSvc-->>WebUI: Quota valid
-        WebUI-->>Subscriber: Display updated storage status
-    else Exceeds storage quota
-        StorSvc-->>WebUI: Quota exceeded error
-        WebUI-->>Subscriber: Show over-limit warning & upgrade prompt
+    actor U as User
+    participant W as Web Interface
+    participant S as Dashboard Service
+    participant R as Repository
+    participant D as Project Database
+    participant B as Domain Rules
+    U->>W: Open subscription dashboard
+    W->>S: getDashboard(userId)
+    S->>R: List user subscriptions
+    R->>D: Read user subscriptions
+    D-->>R: Records
+    R-->>S: Records
+    alt Records exist
+        S->>B: Sort by renewal date and calculate monthly total
+        B-->>S: Ordered records and estimated total
+        S-->>W: Renewal list and monthly total
+        W-->>U: Display dashboard
+    else No subscriptions
+        S-->>W: Empty list and zero monthly total
+        W-->>U: Show empty state and zero total
     end
 ```
 
-**Explanation:** This sequence diagram represents **Workflow 2 (Storage Quota Tracking & Allocation)**, illustrating the interactions between the `Subscriber`, `Web Interface`, `Storage Service`, `Cloud Storage Provider`, and `Database` when syncing usage and validating quota limits, including the rejection path when storage exceeds the allowed quota. It assumes the external cloud provider returns accurate real-time usage metrics.
+This diagram represents Workflow 2 (FR-05 and FR-06). Saved subscriptions are ordered by next renewal date and prices are converted to monthly equivalents. Monthly prices are unchanged and annual prices are divided by 12; supported intervals must have a defined conversion rule. Totals are estimates based on manually entered prices, not actual bank transactions.
 
----
-
-### Workflow 3: Expiry & Quota Alert Notification
+## 5. Sequence diagram — Workflow 3: Track cloud-storage usage
 
 ```mermaid
 sequenceDiagram
-    actor Admin as System Administrator
-    participant Sched as Alert & Policy Service
-    participant DB as Database
-    participant Notif as Notification Service
-    actor Subscriber
-
-    Admin->>Sched: Trigger or review alert policy
-    Sched->>DB: Query expiring subscriptions & high usage
-    DB-->>Sched: Matching accounts list
-    alt Accounts need alert
-        Sched->>Notif: sendAlert(recipient, alertDetails)
-        Notif-->>Sched: Delivery status (sent)
-        Sched->>DB: Log AlertRecord
-        Sched-->>Admin: Report alerts dispatched
-        Notif-->>Subscriber: Deliver expiry/quota alert
-    else No accounts match threshold
-        Sched-->>Admin: Report no alerts required
+    actor U as User
+    participant W as Web Interface
+    participant S as Storage Service
+    participant B as Domain Rules
+    participant R as Repository
+    participant D as Project Database
+    U->>W: Enter or update storage details
+    W->>S: saveStorage(userId, details)
+    S->>B: Validate used and total capacity
+    B-->>S: Validation result
+    alt Valid capacities
+        S->>R: Save storage record
+        R->>D: Insert or update user record
+        D-->>R: Saved record
+        R-->>S: Saved record
+        S->>B: Calculate usage percentage
+        B-->>S: Usage percentage
+        S-->>W: Saved record and percentage
+        W-->>U: Display updated storage usage
+    else Invalid capacities
+        S-->>W: Validation errors
+        W-->>U: Show errors without saving
     end
 ```
 
-**Explanation:** This sequence diagram illustrates **Workflow 3 (Expiry & Quota Alert Notification)**, showing how the `Alert & Policy Service` queries the `Database` for upcoming subscription expirations or high storage consumption, dispatches alerts through the `Notification Service` to the `Subscriber`, and logs the outcome for the `System Administrator`, along with an alternative path when no accounts meet the alert threshold. It assumes threshold rules are preconfigured by the administrator.
+This diagram represents Workflow 3 (FR-07, FR-08 and NFR-03). Used and total capacity must use the same unit. Used capacity must be nonnegative, total capacity must be positive, and used capacity cannot exceed total capacity. Usage is calculated as used capacity divided by total capacity multiplied by 100. NFR-03 requires rejection of all ten predefined invalid storage inputs.
 
----
-
-## 4. Class / Domain Model
+## 6. Class or domain model
 
 ```mermaid
 classDiagram
     class User {
-        +String userId
-        +String name
-        +String email
-        +String role
+        userId: String
+        displayName: String
     }
-    class SubscriptionPlan {
-        +String planId
-        +String planName
-        +Decimal price
-        +Int durationDays
-        +Int storageQuotaGB
+    class Administrator {
+        adminId: String
+        displayName: String
     }
     class Subscription {
-        +String subscriptionId
-        +Date startDate
-        +Date endDate
-        +String status
+        subscriptionId: String
+        serviceName: String
+        price: Decimal
+        nextRenewalDate: Date
     }
-    class StorageAccount {
-        +String storageId
-        +Int allocatedGB
-        +Int usedGB
-        +String syncStatus
+    class BillingInterval {
+        intervalName: String
+        monthsPerCycle: Decimal
     }
-    class AlertNotification {
-        +String alertId
-        +String alertType
-        +String message
-        +DateTime sentAt
+    class StorageRecord {
+        storageId: String
+        serviceName: String
+        usedCapacity: Decimal
+        totalCapacity: Decimal
+        capacityUnit: String
     }
-    class BillingRecord {
-        +String billingId
-        +Decimal amount
-        +Date billingDate
-        +String paymentStatus
+    class DashboardSummary {
+        estimatedMonthlyTotal: Decimal
+        generatedAt: DateTime
     }
-
-    User "1" --> "0..*" Subscription : owns
-    SubscriptionPlan "1" --> "0..*" Subscription : defines
-    User "1" --> "0..1" StorageAccount : uses
-    Subscription "1" --> "0..1" StorageAccount : provisions
-    Subscription "1" --> "0..*" BillingRecord : generates
-    User "1" --> "0..*" AlertNotification : receives
+    User "1" -- "0..*" Subscription : owns
+    User "1" -- "0..*" StorageRecord : owns
+    Subscription "0..*" --> "1" BillingInterval : uses
+    User "1" -- "0..1" DashboardSummary : views
+    DashboardSummary ..> Subscription : summarizes
+    Administrator "0..*" -- "0..*" User : maintains demo accounts
 ```
 
-**Explanation:** This domain model defines six core concepts (`User`, `SubscriptionPlan`, `Subscription`, `StorageAccount`, `AlertNotification`, and `BillingRecord`), their key attributes, relationships, and multiplicities (`1`, `0..1`, `0..*`). It captures the structural data requirements supporting all three workflows without unnecessary inheritance. It assumes each subscription is linked to a single plan and optionally provisions one storage account.
+The six domain concepts support all three workflows and FR-01–FR-08. Each subscription and storage record belongs to one demo user. BillingInterval defines the conversion factor for monthly cost. DashboardSummary is a derived view rather than a required stored table; storage usage percentage is also derived. Administrator maintenance concerns demo accounts and their sample records only. No inheritance is assumed.
 
----
-
-## 5. Architecture Diagram & Decision
+## 7. Architecture diagram and decision
 
 ```mermaid
-flowchart TB
-    subgraph PresLayer["Presentation Layer"]
-        UI["Web Client / Dashboard"]
+flowchart TD
+    U[User]
+    A[Administrator]
+    subgraph P[Presentation layer]
+        W[Web Interface]
     end
-
-    subgraph AppLayer["Application Layer"]
-        SubSvc["Subscription Service"]
-        StorSvc["Storage Service"]
-        AlertSvc["Alert & Policy Service"]
+    subgraph L[Application layer]
+        S[Subscription Service - Workflow 1]
+        H[Dashboard Service - Workflow 2]
+        T[Storage Service - Workflow 3]
+        M[Demo Administration Service]
     end
-
-    subgraph DomLayer["Domain / Business Logic Layer"]
-        Rules["Subscription, Quota & Alert Rules"]
+    subgraph B[Business or domain layer]
+        R[Domain Rules]
     end
-
-    subgraph DataLayer["Data Layer"]
-        Repo["Data Access / Repositories"]
-        DB[("Relational Database")]
+    subgraph D[Data layer]
+        Q[Repository]
+        DB[(Project Database)]
     end
-
-    ExtPay["Payment & Billing Service"]
-    ExtCloud["Cloud Storage Provider"]
-    ExtNotif["Notification Service"]
-
-    UI --> SubSvc
-    UI --> StorSvc
-    UI --> AlertSvc
-
-    SubSvc --> Rules
-    StorSvc --> Rules
-    AlertSvc --> Rules
-
-    Rules --> Repo
-    Repo --> DB
-
-    SubSvc --> ExtPay
-    StorSvc --> ExtCloud
-    AlertSvc --> ExtNotif
+    U --> W
+    A --> W
+    W --> S & H & T & M
+    S --> R & Q
+    H --> R & Q
+    T --> R & Q
+    M --> Q
+    Q --> DB
 ```
 
-**Explanation:** This architecture diagram models the system using a **Layered Architecture**, organizing components into Presentation, Application, Domain/Business Logic, and Data layers alongside external services and the relational database. It explicitly maps where each workflow is handled: `Subscription Service` handles Workflow 1, `Storage Service` handles Workflow 2, and `Alert & Policy Service` handles Workflow 3. It assumes synchronous service-to-layer communication over standard internal interfaces.
+The diagram shows the components responsible for Workflows 1–3 and demo maintenance. The Domain Rules component handles validation, renewal ordering, monthly cost conversion and storage percentage calculations. The Repository handles access to the local project database. No external services are integrated, consistent with the project scope. The design supports NFR-01 through focused data retrieval, NFR-02 through a single web interface, and NFR-03 through storage validation; these requirements still need to be tested.
 
-### Architectural Pattern Justification (Layered Architecture)
+### Architecture decision: Layered architecture
 
-A **Layered Architecture** fits the **Subscription & Storage Manager** because the system naturally separates user dashboard interactions, workflow orchestration, subscription/quota business rules, and database persistence, making responsibilities clear and easy for our team to divide without distributed-system overhead. Within this structure, the `Web Client / Dashboard` forms the Presentation Layer, `Subscription Service`, `Storage Service`, and `Alert & Policy Service` form the Application Layer handling the three workflows, core validation rules reside in the Domain Layer, and repositories with the relational database form the Data Layer.
+Layered architecture fits this small web application because presentation, workflow coordination, business rules and persistence can be separated. The Web Interface forms the presentation layer; Subscription Service, Dashboard Service, Storage Service and Demo Administration Service form the application layer; Domain Rules contains business logic; Repository and Project Database form the data layer.
 
-The primary benefit of this pattern is strong separation of concerns and maintainability, allowing changes to billing rules or storage providers without affecting the user interface. Its main limitation is potential performance overhead and boilerplate pass-through across layers for simple read operations, which we mitigate by keeping the layer hierarchy concise at four layers.
+A benefit is that validation and calculation rules can be tested and modified independently of the interface. A limitation is the additional coordination and interfaces between layers, which may add complexity for a small team. The design therefore uses a single application and local database rather than separate deployed services.
 
----
-
-## Workflow Coverage Table
+## 8. Workflow coverage table
 
 | Workflow | Related use case | Sequence diagram | Main architecture component |
-| :--- | :--- | :--- | :--- |
-| **Workflow 1:** Subscription & Renewal Management | Subscribe or Renew Plan; Cancel or Change Subscription | Workflow 1: Subscription & Renewal Management | Subscription Service |
-| **Workflow 2:** Storage Quota Tracking & Allocation | Monitor Storage Quota & Usage; Adjust Storage Allocation | Workflow 2: Storage Quota Tracking & Allocation | Storage Service |
-| **Workflow 3:** Expiry & Quota Alert Notification | Receive Expiry & Quota Alerts; Manage Plans & System Policies | Workflow 3: Expiry & Quota Alert Notification | Alert & Policy Service |
+|---|---|---|---|
+| Workflow 1 — Manage a subscription | Create subscription, View subscriptions, Edit subscription, Delete subscription (FR-01–FR-04) | Diagram 3 — Manage a subscription | Subscription Service |
+| Workflow 2 — Review renewals and costs | Review upcoming renewals, Review monthly costs (FR-05–FR-06) | Diagram 4 — Review renewals and costs | Dashboard Service |
+| Workflow 3 — Track cloud-storage usage | Create or update storage record, View storage usage percentage (FR-07–FR-08, NFR-03) | Diagram 5 — Track cloud-storage usage | Storage Service |
+
+## Sources and AI disclosure
+
+- [PROJECT_PROPOSAL.md](PROJECT_PROPOSAL.md), Assignment 1 project requirements and scope.
+- SWE301 Assignment 3 — System Models and Software Architecture v1.1, instructor handout.
+- ChatGPT was used to draft the diagrams, explanations and architecture decision. The team must review, verify and understand the models before submission and disclose AI use according to the course policy.
