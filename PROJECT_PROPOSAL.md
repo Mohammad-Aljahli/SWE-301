@@ -2,10 +2,10 @@
 
 **Project title:** Subscription & Storage Manager  
 **Group letter:** GROUP E  
-**Team members:** Saleh Alhajri, Mohammad Aljahli, Mohamed Alaaeldin Daoud 
-**GitHub repository URL:** [Insert the actual GitHub repository URL]
+**Team members:** Saleh Alhajri, Mohammad Aljahli, Mohamed Alaaeldin Daoud  
+**GitHub repository URL:** https://github.com/Mohammad-Aljahli/SWE-301
 
-**One-sentence summary:** A web-based application that helps users manually track digital subscriptions, renewal dates, recurring costs, and cloud-storage usage in one place
+**One-sentence summary:** A web-based application that helps users manually track digital subscriptions, renewal dates, recurring costs, and cloud-storage usage in one place.
 
 # 4.2 Problem and Users
 
@@ -15,17 +15,18 @@ The problem matters to individuals who manage multiple subscriptions and want a 
 
 The two main actors are **User**, who manages subscription and storage records, and **Administrator**, who maintains demonstration accounts and sample data for the prototype. The administrator will not access real subscription credentials or payment information.
 
-# # 4.3 Existing Solutions
+# 4.3 Existing Solutions
 
-The current process often involves checking separate service websites, emails, or spreadsheets to track subscription costs, renewal dates, and storage usage. This can make it difficult for users to maintain a clear overview of their subscriptions and storage information.
+The comparison below identifies possible reference solutions. The team must verify the features and limitations against the linked official sources before submission and add actual evidence for the current process (e.g., a documented observation or interview). The current-process description is a proposed scenario, not a claim that an interview has already occurred.
 
 | Existing process or solution | Useful features | Limitation for the proposed users | Source |
 |---|---|---|---|
-| Current process: separate service websites, emails, or spreadsheets | Users can manually track subscription details without sharing financial credentials. | Information is scattered across multiple sources, making it difficult to review renewal dates and total costs together. | [Insert actual interview, observation, or document evidence and date] |
-| Rocket Money | Provides subscription and spending-management features. | Its broader financial-management approach may be unnecessary for users who only want to manually track subscription and storage information. | https://www.rocketmoney.com/ |
-| Google One | Provides Google-account storage management and storage-plan information. | It primarily focuses on Google's storage ecosystem rather than a combined manual overview of subscriptions and storage across different providers. | https://one.google.com/ |
+| Current process: separate provider pages, emails, or a personal spreadsheet | Users can manually record dates and costs without giving a third party account access. | Information can be fragmented and reminders or totals may require manual work. **Evidence to add:** [INTERVIEW / OBSERVATION / DOCUMENT AND DATE]. | [ACTUAL PRIMARY EVIDENCE REQUIRED] |
+| Rocket Money | Subscription and spending-management features. | Its broader financial-account-oriented workflow may be unnecessary for a classroom prototype focused on manually entered subscription and storage records. **Verify against the current product.** | https://www.rocketmoney.com/ |
+| Google One | Google-account storage management and storage-plan information. | It focuses on storage within Google's ecosystem rather than a manually maintained overview of subscriptions across multiple providers. **Verify against the current product.** | https://one.google.com/ |
 
-**Comparison findings:** Existing solutions provide useful subscription-management or storage-management features. However, the proposed system focuses on combining manually entered subscription details, renewal dates, recurring costs, and cloud-storage usage in a single, simple dashboard. This approach avoids financial-account connections and third-party service integration, making the prototype more manageable for a three-student team.
+**Comparison findings:** The proposed system will focus on a small combined dashboard for manually entered subscription costs, renewal dates, and storage figures. It is not intended to replace the complete capabilities of established finance or cloud-storage products. The team must confirm the comparison before final submission.
+
 # 4.4 Proposed Solution and Justification
 
 The Subscription & Storage Manager will be a small web application in which a user can create and maintain subscription records, including service name, price, billing interval, and next renewal date. It will display upcoming renewals and calculate an estimated monthly total from saved subscription records. Users can also record a cloud-storage service's total capacity and used capacity, then view the resulting usage percentage. All information will be entered manually using simulated data.
@@ -94,7 +95,7 @@ All three members will contribute to every major project activity; coordinator r
 
 | Milestone | Main planned output | Coordinator |
 |---|---|---|
-| 1. Proposal | Project proposal and initial requirements |Saleh Alhajri|
+| 1. Proposal | Project proposal and initial requirements | Saleh Alhajri |
 | 2. Requirements and models | Refined requirements and system models | Mohammad Aljahli |
 | 3. Design and initial prototype | Initial design and working subscription-record prototype | Mohamed Alaaeldin Daoud |
 | 4. Final prototype, testing, and presentation | Integrated prototype, test evidence, and presentation | Mohamed Alaaeldin Daoud |
@@ -108,19 +109,25 @@ All three members will contribute to every major project activity; coordinator r
 | Inaccurate or sensitive data entered into the prototype | Medium | Use only simulated data, validate numerical inputs, and avoid collecting provider credentials or payment details. |
 
 # 4.9 Sources, AI Use, and Contributions
-Sources
-- SWE301 Assignment 1: Project Proposal and Initial Requirements, instructor-provided assignment document.
-- Rocket Money official website: https://www.rocketmoney.com/ (official product website; verify claims before submission).
-- Google One official website: https://one.google.com/ (official product website; verify claims before submission).
-AI Use Disclosure
-ChatGPT (OpenAI) was used to help organize and revise the proposal text, clarify requirements, and compare the draft against the assignment instructions. The team must independently review the final wording, confirm factual claims using the listed sources, and revise any inaccurate or unsupported suggestions before submission. The team remains responsible for the final work.
 
-## ### Team Contributions
+## Sources
 
-| Member | Contribution | GitHub Evidence |
-|---|---|---|
-| Saleh Alhajri | Defined the project problem, identified the target users, described the proposed solution, and reviewed the final proposal. | [Insert actual commit or pull request link] |
-| Mohammad Aljahli | Researched existing solutions, defined the project scope, and prepared the three workflows. | [Insert actual commit or pull request link] |
-| Mohamed Alaaeldin Daoud | Prepared the functional and non-functional requirements, development approach, and project risks. | [Insert actual commit or pull request link] |
+- SWE301 Assignment 1: *Project Proposal and Initial Requirements*, instructor-provided assignment document.
+- Rocket Money official website: https://www.rocketmoney.com/ (product comparison; team verification required).
+- Google One official website: https://one.google.com/ (product comparison; team verification required).
+- [ADD VERIFIED CURRENT-PROCESS EVIDENCE: interview, observation, or document].
+- [ADD ANY FRAMEWORK, LIBRARY, TEMPLATE, OR OTHER SOURCE ACTUALLY USED].
 
-All three team members participated in reviewing the proposal and will contribute to the major development activities throughout the semester.
+## Generative AI Use
+
+ChatGPT was used to draft and organize an initial proposal based on the assignment instructions and the selected project idea. The team must review the draft, verify product comparisons and sources, correct any inaccuracies, and revise the content to reflect its own decisions before submission. This statement must be updated if the team's actual AI use differs.
+
+## Team Contributions
+
+| Member | Actual contribution and GitHub evidence |
+|---|---|
+| Saleh Alhajri | [ENTER ACTUAL WORK AND COMMIT / PULL REQUEST] |
+| Mohammad Aljahli | [ENTER ACTUAL WORK AND COMMIT / PULL REQUEST] |
+| Mohamed Alaaeldin Daoud | [ENTER ACTUAL WORK AND COMMIT / PULL REQUEST] |
+
+**Submission verification:** Replace all bracketed placeholders, verify the existing-solution comparison and current-process evidence, ensure that each team member has visible GitHub contributions, merge the approved version into `main`, and confirm that the instructor can access the repository.
