@@ -8,7 +8,7 @@
 - **Sprint dates:** [INSERT ACTUAL TWO-WEEK START DATE] to [INSERT ACTUAL TWO-WEEK END DATE]
 
 ## Connection to Assignment 1
-The backlog was derived from `PROJECT_PROPOSAL.md`. Ten repository issues cover the three end-to-end workflows: (1) manage a subscription, (2) review renewals and costs, and (3) track cloud-storage usage. They trace to FR-01 through FR-08 and NFR-01 through NFR-03, as well as the documented risks of invalid data and incorrect calculations. Each issue defines an expected outcome, acceptance criteria, and a source reference. Sprint 1 focuses on establishing and testing the basic subscription-record workflow before implementing renewal calculations and storage tracking in later increments.
+The backlog was derived from `PROJECT_PROPOSAL.md`. Ten repository issues cover the three end-to-end workflows: (1) manage a subscription, (2) review renewals and costs, and (3) track cloud-storage usage. They trace to FR-01 through FR-08 and NFR-03, as well as the documented risks of invalid data and incorrect calculations. Each issue defines an expected outcome, acceptance criteria, and a source reference. Sprint 1 focuses on establishing and testing the basic subscription-record workflow before implementing renewal calculations and storage tracking in later increments.
 
 ## Sprint goal
 Establish reviewed, testable subscription-record requirements and deliver an initial working form and list for manually entered simulated subscriptions.
@@ -16,12 +16,12 @@ Establish reviewed, testable subscription-record requirements and deliver an ini
 ## Selected issues
 | Issue | Assignment 1 source | Owner | Expected outcome |
 |---|---|---|---|
-| [#ACTUAL-1](INSERT_ACTUAL_ISSUE_URL_1) | Workflow 1 / FR-01–FR-04 | Saleh Alhajri | Reviewed subscription fields and acceptance criteria |
-| [#ACTUAL-2](INSERT_ACTUAL_ISSUE_URL_2) | Workflow 1 / FR-01, FR-03; inaccurate-data risk | Mohammad Aljahli | Reviewed data structure and input-validation rules |
-| [#ACTUAL-3](INSERT_ACTUAL_ISSUE_URL_3) | Workflow 1 / FR-01, FR-02 | Mohamed Alaaeldin Daoud | Initial subscription entry form and record list |
-| [#ACTUAL-4](INSERT_ACTUAL_ISSUE_URL_4) | Workflow 1 / FR-01–FR-04 | Saleh Alhajri | Reviewable subscription-management test cases |
+| [#1](https://github.com/Mohammad-Aljahli/SWE-301/issues/1) | Workflow 1 / FR-01–FR-04 | Saleh Alhajri | Defined subscription data structure |
+| [#2](https://github.com/Mohammad-Aljahli/SWE-301/issues/2) | Workflow 1 / FR-01, FR-03; inaccurate-data risk | Mohammad Aljahli | Implemented input validation |
+| [#3](https://github.com/Mohammad-Aljahli/SWE-301/issues/3) | Workflow 1 / FR-01, FR-02 | Mohamed Alaaeldin Daoud | Working subscription entry form |
+| [#4](https://github.com/Mohammad-Aljahli/SWE-301/issues/4) | Workflow 1 / FR-01–FR-04 | Saleh Alhajri | Display saved subscription records |
 
-All four selected repository issues must have **Sprint = Sprint 1**, **Status = Ready**, and the named primary owner assigned when this plan is submitted. The issue numbers and URLs above are placeholders until the real GitHub issues exist.
+All four selected repository issues must have **Sprint = Sprint 1**, **Status = Ready**, and the named primary owner assigned when this plan is submitted. The issue links refer to the existing repository issues.
 
 ## Workflow rules
 - Maximum issues **In Progress** at one time: **2**.
